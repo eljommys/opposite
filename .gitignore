@@ -1,0 +1,42 @@
+# Dependencies
+node_modules/
+.pnpm-store/
+
+# Build outputs
+.next/
+dist/
+*.tsbuildinfo
+
+# Next.js auto-generated
+next-env.d.ts
+
+# Env files (NEVER commit secrets)
+.env
+.env.local
+.env.*.local
+.env.production
+apps/*/.env
+apps/*/.env.local
+packages/*/.env
+
+# Logs
+*.log
+pnpm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# Test / coverage
+coverage/
+.turbo/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp
+
+# Local data
+pgdata/
+*.tgz
+*.bin

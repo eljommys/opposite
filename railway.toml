@@ -1,0 +1,8 @@
+# Railway uses one service per Dockerfile.
+# Create two services in the same project, both pointing at this repo.
+# Service "web":   dockerfilePath = "Dockerfile.web"
+# Service "worker": dockerfilePath = "Dockerfile.worker"
+# Both share DATABASE_URL from the Postgres addon.
+
+[build]
+builder = "DOCKERFILE"

@@ -1,0 +1,19 @@
+{
+  "name": "opposite",
+  "private": true,
+  "scripts": {
+    "dev:web": "pnpm --filter web dev",
+    "dev:worker": "pnpm --filter worker dev",
+    "build": "pnpm --filter @opposite/db generate && pnpm --filter web build && pnpm --filter worker build",
+    "typecheck": "pnpm -r typecheck",
+    "db:generate": "pnpm --filter @opposite/db generate",
+    "db:migrate": "pnpm --filter @opposite/db migrate:dev",
+    "db:deploy": "pnpm --filter @opposite/db migrate:deploy",
+    "db:seed": "pnpm --filter @opposite/db exec tsx prisma/seed.ts",
+    "db:studio": "pnpm --filter @opposite/db studio"
+  },
+  "packageManager": "pnpm@8.15.3",
+  "devDependencies": {
+    "tsx": "4.19.2"
+  }
+}

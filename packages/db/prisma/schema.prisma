@@ -1,0 +1,149 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AssetKind {
+  crypto
+  metal
+  equity
+  cash
+  manual
+}
+
+enum PriceSource {
+  coinbase
+  metalsdev
+  yahoo
+  manual
+}
+
+enum AlertKind {
+  overweight
+  underweight
+}
+
+enum RecoTrigger {
+  cron
+  manual
+}
+
+model Profile {
+  id        Int      @id @default(1)
+  markdown  String
+  updatedAt DateTime @updatedAt
+}
+
+model Asset {
+  id            String      @id @default(cuid())
+  symbol        String      @unique
+  name          String
+  kind          AssetKind
+  priceSource   PriceSource
+  priceSourceId String?
+  manualValue   Float?
+  currentPrice  Float       @default(0)
+  currency      String      @default("USD")
+  targetPct     Float
+  tolerancePct  Float
+  aiTargetPct       Float?
+  aiTargetUpdatedAt DateTime?
+  aiRiskScore       Float?
+  createdAt     DateTime    @default(now())
+  updatedAt     DateTime    @updatedAt
+
+  holdings        Holding[]
+  priceTicks      PriceTick[]
+  alerts          Alert[]
+  riskAssessments AssetRiskAssessment[]
+}
+
+model Holding {
+  id         String   @id @default(cuid())
+  assetId    String
+  asset      Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  quantity   Float
+  costBasis  Float
+  acquiredAt DateTime
+  createdAt  DateTime @default(now())
+
+  @@index([assetId])
+}
+
+model PriceTick {
+  id        String   @id @default(cuid())
+  assetId   String
+  asset     Asset    @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  price     Float
+  currency  String   @default("USD")
+  fetchedAt DateTime @default(now())
+
+  @@index([assetId, fetchedAt])
+}
+
+model Recommendation {
+  id              String      @id @default(cuid())
+  createdAt       DateTime    @default(now())
+  trigger         RecoTrigger
+  inputSnapshot   Json
+  responseMarkdown String
+  responseJson    Json?
+  tokenUsage      Json?
+
+  riskAssessments AssetRiskAssessment[]
+}
+
+model AssetRiskAssessment {
+  id               String          @id @default(cuid())
+  assetId          String
+  asset            Asset           @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  recommendationId String?
+  recommendation   Recommendation? @relation(fields: [recommendationId], references: [id], onDelete: SetNull)
+  riskScore        Float
+  aiTargetPct      Float
+  aiTargetRaw      Float
+  rationale        String
+  createdAt        DateTime        @default(now())
+
+  @@index([assetId, createdAt])
+}
+
+model Alert {
+  id                 String    @id @default(cuid())
+  assetId            String
+  asset              Asset     @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  kind               AlertKind
+  currentPct         Float
+  targetPct          Float
+  suggestedDeltaQty  Float
+  suggestedDeltaValue Float
+  createdAt          DateTime  @default(now())
+  dismissedAt        DateTime?
+
+  @@index([assetId, createdAt])
+}
+
+model PortfolioSnapshot {
+  date       DateTime @id @db.Date
+  totalValue Float
+  perAsset   Json
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+}
+
+model NewsItem {
+  id          String   @id @default(cuid())
+  feedSource  String
+  title       String
+  url         String   @unique
+  publishedAt DateTime
+  summary     String?
+  assetTags   String[]
+  fetchedAt   DateTime @default(now())
+
+  @@index([publishedAt])
+}
